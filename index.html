@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>FocusFlow 2.0</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #10121c;
+    color: white;
+    min-height: 100vh;
+    padding: 20px;
+}
+
+.container {
+    max-width: 750px;
+    margin: 40px auto;
+}
+
+header {
+    margin-bottom: 30px;
+}
+
+header h1 {
+    font-size: 38px;
+    color: #8b7cff;
+}
+
+header p {
+    color: #a5a7b5;
+    margin-top: 10px;
+}
+
+.stats {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.stat {
+    flex: 1;
+    background: #1b1e2d;
+    padding: 18px;
+    border-radius: 12px;
+}
+
+.stat h2 {
+    color: #8b7cff;
+    font-size: 27px;
+    margin-bottom: 5px;
+}
+
+.stat p {
+    color: #a5a7b5;
+    font-size: 12px;
+}
+
+.progress-section {
+    background: #1b1e2d;
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+}
+
+.progress-info {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    font-size: 14px;
+}
+
+#progressText {
+    color: #8b7cff;
+    font-weight: bold;
+}
+
+.progress-bar {
+    width: 100%;
+    height: 13px;
+    background: #34384c;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+#progressFill {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, #7867f5, #b39aff);
+    border-radius: 20px;
+    transition: width 0.4s ease;
+}
+
+.form {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+input {
+    flex: 1;
+    min-width: 0;
+    padding: 15px;
+    border: 1px solid #34384c;
+    border-radius: 8px;
+    background: #1b1e2d;
+    color: white;
+    outline: none;
+}
+
+button {
+    border: none;
+    border-radius: 8px;
+    padding: 13px 17px;
+    background: #7867f5;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:active {
+    opacity: 0.7;
+}
+
+.task {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #1b1e2d;
+    padding: 16px;
+    border-radius: 10px;
+    margin-bottom: 10px;
+}
+
+.task input {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    accent-color: #8b7cff;
+}
+
+.task span {
+    flex: 1;
+    overflow-wrap: anywhere;
+}
+
+.task.done span {
+    text-decoration: line-through;
+    color: #777b8d;
+}
+
+.delete {
+    background: #d94b63;
+    padding: 9px 12px;
+}
+
+.empty {
+    text-align: center;
+    color: #777b8d;
+    padding: 30px;
+}
+
+footer {
+    text-align: center;
+    color: #777b8d;
+    font-size: 12px;
+    margin-top: 35px;
+}
+
+@media (max-width: 450px) {
+    .stats {
+        gap: 7px;
+    }
+
+    .stat {
+        padding: 12px;
+    }
+
+    .stat h2 {
+        font-size: 22px;
+    }
+
+    .stat p {
+        font-size: 10px;
+    }
+
+    .form {
+        flex-wrap: wrap;
+    }
+
+    .form button {
+        width: 100%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+    <h1>FocusFlow.</h1>
+    <p>Organize suas tarefas. Conquiste seus objetivos.</p>
+</header>
+
+<div class="stats">
+
+    <div class="stat">
+        <h2 id="total">0</h2>
+        <p>Total</p>
+    </div>
+
+    <div class="stat">
+        <h2 id="completed">0</h2>
+        <p>Concluídas</p>
+    </div>
+
+    <div class="stat">
+        <h2 id="pending">0</h2>
+        <p>Pendentes</p>
+    </div>
+
+</div>
+
+<div class="progress-section">
+
+    <div class="progress-info">
+        <span>Seu progresso</span>
+        <span id="progressText">0%</span>
+    </div>
+
+    <div class="progress-bar">
+        <div id="progressFill"></div>
+    </div>
+
+</div>
+
+<div class="form">
+
+    <input
+        type="text"
+        id="taskInput"
+        placeholder="Digite uma tarefa..."
+    >
+
+    <button onclick="addTask()">
+        Adicionar +
+    </button>
+
+</div>
+
+<div id="taskList">
+    <p class="empty">Nenhuma tarefa cadastrada.</p>
+</div>
+
+<footer>
+    FocusFlow 2.0 © 2026 | Desenvolvido por Alan Davi
+</footer>
+
+</div>
+
+<script>
+
+let tasks = JSON.parse(
+    localStorage.getItem("focusflow_tasks")
+) || [];
+
+function saveTasks() {
+
+    localStorage.setItem(
+        "focusflow_tasks",
+        JSON.stringify(tasks)
+    );
+
+}
+
+function addTask() {
+
+    const input = document.getElementById("taskInput");
+    const text = input.value.trim();
+
+    if (text === "") {
+        alert("Digite uma tarefa primeiro!");
+        return;
+    }
+
+    tasks.push({
+        id: Date.now(),
+        text: text,
+        done: false
+    });
+
+    input.value = "";
+
+    saveTasks();
+    renderTasks();
+
+}
+
+function toggleTask(id) {
+
+    tasks = tasks.map(task => {
+
+        if (task.id === id) {
+            task.done = !task.done;
+        }
+
+        return task;
+
+    });
+
+    saveTasks();
+    renderTasks();
+
+}
+
+function deleteTask(id) {
+
+    tasks = tasks.filter(task => task.id !== id);
+
+    saveTasks();
+    renderTasks();
+
+}
+
+function renderTasks() {
+
+    const list = document.getElementById("taskList");
+
+    list.innerHTML = "";
+
+    if (tasks.length === 0) {
+
+        list.innerHTML =
+        '<p class="empty">Nenhuma tarefa cadastrada.</p>';
+
+    }
+
+    tasks.forEach(task => {
+
+        const item = document.createElement("div");
+        item.className = "task";
+
+        if (task.done) {
+            item.classList.add("done");
+        }
+
+        const checkbox = document.createElement("input");
+
+        checkbox.type = "checkbox";
+        checkbox.checked = task.done;
+
+        checkbox.addEventListener("change", () => {
+            toggleTask(task.id);
+        });
+
+        const span = document.createElement("span");
+
+        span.textContent = task.text;
+
+        const button = document.createElement("button");
+
+        button.className = "delete";
+        button.textContent = "Excluir";
+
+        button.addEventListener("click", () => {
+            deleteTask(task.id);
+        });
+
+        item.append(checkbox, span, button);
+
+        list.appendChild(item);
+
+    });
+
+    const completedTasks =
+        tasks.filter(task => task.done).length;
+
+    const pendingTasks =
+        tasks.length - completedTasks;
+
+    const percentage = tasks.length === 0
+        ? 0
+        : Math.round(
+            (completedTasks / tasks.length) * 100
+        );
+
+    document.getElementById("total").textContent =
+        tasks.length;
+
+    document.getElementById("completed").textContent =
+        completedTasks;
+
+    document.getElementById("pending").textContent =
+        pendingTasks;
+
+    document.getElementById("progressText").textContent =
+        percentage + "%";
+
+    document.getElementById("progressFill").style.width =
+        percentage + "%";
+
+}
+
+document.getElementById("taskInput")
+.addEventListener("keydown", function(event) {
+
+    if (event.key === "Enter") {
+        addTask();
+    }
+
+});
+
+renderTasks();
+
+</script>
+
+</body>
+</html>
